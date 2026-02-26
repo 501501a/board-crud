@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -5,9 +7,8 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         System.out.println("===명언 앱===");
 
-        WiseSaying[] wiseSayings = new WiseSaying[10];
+        List<WiseSaying> wiseSayings = new ArrayList<>();
         int lastId = 0;
-        int lastIndex = -1;
 
         while (true) {
             System.out.println("명령) ");
@@ -25,20 +26,20 @@ public class Main {
                 wiseSaying.id = ++lastId;
                 wiseSaying.content = content;
                 wiseSaying.author = author;
-                wiseSayings[++lastIndex] = wiseSaying;
 
+                wiseSayings.add(wiseSaying);
                 System.out.println(lastId + "번 명언 등록되었습니다.");
             } else if (cmd.equals("목록")) {
-                for (int i = lastIndex; i >= 0; i--) {
-                    WiseSaying listWs = wiseSayings[i];
+                for (int i = wiseSayings.size() - 1; i >= 0; i--) {
+                    WiseSaying listWs = wiseSayings.get(i);
                     System.out.println("%d / %s / %s".formatted(listWs.id, listWs.content, listWs.author));
                 }
             } else if (cmd.startsWith("삭제")) {
                 int id = Integer.parseInt(cmd.split("=")[1]);
                 int founded = -1;
 
-                for (int i = 0; i <= lastIndex; i++) {
-                    if (wiseSayings[i].id == id) {
+                for (int i = 0; i < wiseSayings.size(); i++) {
+                    if (wiseSayings.get(i).id == id) {
                         founded = i;
                         break;
                     }
@@ -46,27 +47,22 @@ public class Main {
                 if (founded == -1) {
                     System.out.println(id + "번 명언은 존재하지 않습니다.");
                 } else {
-                    for (int i = founded; i < lastIndex; i++) {
-                        wiseSayings[i] = wiseSayings[i + 1];
-                    }
-                    lastIndex--;
+                    wiseSayings.remove(founded);
                     System.out.println(id + "번 명언을 삭제했습니다.");
                 }
 
             } else if (cmd.startsWith("수정")) {
                 int id = Integer.parseInt(cmd.split("=")[1]);
-                int founded = -1;
 
-                for (int i = 0; i <= lastIndex; i++) {
-                    if (wiseSayings[i].id == id) {
-                        founded = i;
-                        break;
+                WiseSaying foundedWs = null;
+                for (WiseSaying ws : wiseSayings) {
+                    if (ws.id == id) {
+                        foundedWs = ws;
                     }
                 }
-                if (founded == -1) {
-                    System.out.println(id + "번 명언은 존재하지 않습니다.");
+                if (foundedWs == null) {
+                    System.out.println(id + "해당 명언이 존재하지 않습니다.");
                 } else {
-                    WiseSaying foundedWs = wiseSayings[founded];
                     System.out.println("기존 명언 : " + foundedWs.content);
                     System.out.println("수정 명언 : ");
                     foundedWs.content = sc.nextLine();
